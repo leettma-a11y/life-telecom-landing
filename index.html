@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>첫 런칭과 콘텐츠 구조 구축을 위한 30일 챌린지 | 라이프통신</title>
+  <meta name="description" content="뭐부터 시작할지 막막한 당신을 위한 30일 콘텐츠 런칭 챌린지. 체계적인 구조로 첫 런칭을 완성하세요.">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwindcss.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              900: '#0f2d54',
+              800: '#1a4d8f',
+              700: '#1f5ea8',
+              600: '#2e7bb8',
+              500: '#4a9fd6',
+              400: '#6bc0f0',
+              300: '#93d4f7',
+              200: '#bde5fb',
+              100: '#e0f3fe',
+              50: '#f0f9ff',
+            },
+            accent: {
+              500: '#f59e0b',
+              400: '#fbbf24',
+              300: '#fcd34d',
+            }
+          },
+          fontFamily: {
+            display: ['"Noto Sans KR"', 'sans-serif'],
+            body: ['"Pretendard"', '"Noto Sans KR"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Noto Sans KR', sans-serif; }
+    html { scroll-behavior: smooth; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f0f9ff; }
+    ::-webkit-scrollbar-thumb { background: #4a9fd6; border-radius: 4px; }
+
+    /* Animated gradient background */
+    .hero-gradient {
+      background: linear-gradient(135deg, #0f2d54 0%, #1a4d8f 30%, #2e7bb8 60%, #4a9fd6 100%);
+    }
+
+    /* Subtle floating animation */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .float-anim { animation: float 4s ease-in-out infinite; }
+
+    /* Pulse glow for CTA */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
+      50% { box-shadow: 0 0 20px 8px rgba(245, 158, 11, 0.25); }
+    }
+    .pulse-glow { animation: pulseGlow 2.5s ease-in-out infinite; }
+
+    /* Fade in on scroll */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Counter animation */
+    @keyframes countPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Button states */
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #fff;
+      font-weight: 700;
+      padding: 18px 40px;
+      border-radius: 14px;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      border: none;
+      cursor: pointer;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .btn-primary:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 30px rgba(245, 158, 11, 0.4), 0 2px 8px rgba(0,0,0,0.1);
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    }
+    .btn-primary:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.5), 0 0 0 6px rgba(245, 158, 11, 0.2);
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #2e7bb8;
+      font-weight: 600;
+      padding: 16px 36px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      border: 2px solid #2e7bb8;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+      cursor: pointer;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .btn-secondary:hover {
+      background: #2e7bb8;
+      color: #fff;
+      transform: scale(1.02);
+      box-shadow: 0 6px 20px rgba(46, 123, 184, 0.3);
+    }
+    .btn-secondary:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(46, 123, 184, 0.4), 0 0 0 6px rgba(46, 123, 184, 0.15);
+    }
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    /* Card hover */
+    .benefit-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .benefit-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(26, 77, 143, 0.12);
+    }
+
+    /* FAQ accordion */
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+    }
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+      padding-top: 16px;
+    }
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+    }
+    .faq-icon {
+      transition: transform 0.3s ease;
+    }
+
+    /* Form step transitions */
+    .form-step { display: none; }
+    .form-step.active { display: block; }
+
+    /* Urgency bar */
+    .urgency-bar {
+      background: linear-gradient(90deg, #f59e0b, #ef4444, #f59e0b);
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body class="bg-brand-50 text-gray-800">
+
+  <!-- Urgency Bar -->
+  <div class="urgency-bar text-white text-center py-2.5 px-4 text-sm font-bold tracking-wide fixed top-0 left-0 right-0 z-50">
+    <span class="inline-flex items-center gap-2">
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+      4월부터 30만원으로 인상! 지금 10만원 할인된 가격으로 시작하세요
+    </span>
+  </div>
+
+  <!-- Header -->
+  <header class="fixed top-10 left-0 right-0 z-40 bg-white/90 backdrop-blur-md border-b border-brand-100">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3">
+        <img src="./brand_logo.svg" alt="라이프통신 로고" class="h-10">
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+        <a href="#benefits" class="hover:text-brand-700 transition-colors">혜택</a>
+        <a href="#curriculum" class="hover:text-brand-700 transition-colors">커리큘럼</a>
+        <a href="#faq" class="hover:text-brand-700 transition-colors">FAQ</a>
+        <a href="#" class="btn-primary !py-2.5 !px-6 !text-sm !rounded-xl">지금 시작하기</a>
+      </nav>
+      <!-- Mobile menu button -->
+      <button id="mobileMenuBtn" class="md:hidden p-2 text-brand-800" aria-label="메뉴 열기">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-brand-100 px-6 py-4">
+      <a href="#benefits" class="block py-2 text-gray-600 hover:text-brand-700">혜택</a>
+      <a href="#curriculum" class="block py-2 text-gray-600 hover:text-brand-700">커리큘럼</a>
+      <a href="#faq" class="block py-2 text-gray-600 hover:text-brand-700">FAQ</a>
+      <a href="#" class="btn-primary !block !text-center !mt-3 !py-3">지금 시작하기</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-gradient pt-40 pb-24 md:pt-48 md:pb-32 relative overflow-hidden">
+    <!-- Background decoration -->
+    <div class="absolute top-20 right-10 w-72 h-72 bg-brand-400/10 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-10 left-10 w-96 h-96 bg-brand-300/10 rounded-full blur-3xl"></div>
+
+    <div class="max-w-5xl mx-auto px-6 text-center relative z-10">
+      <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-5 py-2 rounded-full text-brand-200 text-sm font-medium mb-8">
+        <span class="w-2 h-2 bg-accent-400 rounded-full"></span>
+        30일 콘텐츠 런칭 챌린지
+      </div>
+
+      <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-6 tracking-tight">
+        뭐부터 시작해야 할지<br>
+        <span class="text-accent-400">막막한 당신</span>을 위한<br>
+        30일 런칭 로드맵
+      </h1>
+
+      <p class="text-lg md:text-xl text-brand-200 max-w-2xl mx-auto mb-10 leading-relaxed font-light">
+        콘텐츠 구조부터 첫 런칭까지,<br class="md:hidden">
+        매일 하나씩 따라하면 완성되는 체계적인 챌린지
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+        <a href="#" class="btn-primary pulse-glow text-lg px-12">
+          지금 바로 시작하기
+        </a>
+        <a href="#consultation-form" class="btn-secondary !text-white !border-white/40 hover:!bg-white/15 hover:!text-white">
+          무료 상담 신청
+        </a>
+      </div>
+
+      <!-- Social proof -->
+      <div class="flex flex-wrap items-center justify-center gap-6 text-brand-200 text-sm">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-accent-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          7일 무조건 환불 보장
+        </div>
+        <div class="w-px h-4 bg-brand-400/30"></div>
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-accent-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          체계적인 30일 커리큘럼
+        </div>
+        <div class="w-px h-4 bg-brand-400/30 hidden sm:block"></div>
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-accent-400" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/></svg>
+          전용 커뮤니티 지원
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pain Point Section -->
+  <section class="py-20 md:py-28 bg-white">
+    <div class="max-w-4xl mx-auto px-6">
+      <div class="fade-up text-center mb-16">
+        <span class="inline-block bg-red-50 text-red-500 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">혹시 이런 고민, 하고 계신가요?</span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+          콘텐츠 런칭,<br class="md:hidden"> 시작이 가장 어렵습니다
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 fade-up">
+        <div class="bg-gray-50 rounded-2xl p-7 border border-gray-100">
+          <div class="text-3xl mb-3">😰</div>
+          <h3 class="font-bold text-lg text-gray-900 mb-2">"뭐부터 해야 하지?"</h3>
+          <p class="text-gray-500 leading-relaxed">블로그, SNS, 유튜브... 채널은 많은데 어디서부터 시작해야 할지 감이 안 잡힌다.</p>
+        </div>
+        <div class="bg-gray-50 rounded-2xl p-7 border border-gray-100">
+          <div class="text-3xl mb-3">😓</div>
+          <h3 class="font-bold text-lg text-gray-900 mb-2">"콘텐츠 구조가 없다"</h3>
+          <p class="text-gray-500 leading-relaxed">그때그때 올리다 보니 방향도 없고, 쌓여도 매출로 연결이 안 된다.</p>
+        </div>
+        <div class="bg-gray-50 rounded-2xl p-7 border border-gray-100">
+          <div class="text-3xl mb-3">😤</div>
+          <h3 class="font-bold text-lg text-gray-900 mb-2">"강의만 듣고 실행을 못 한다"</h3>
+          <p class="text-gray-500 leading-relaxed">이론은 충분한데 막상 실행하려면 막막하고, 혼자서는 꾸준히 못 한다.</p>
+        </div>
+        <div class="bg-gray-50 rounded-2xl p-7 border border-gray-100">
+          <div class="text-3xl mb-3">😩</div>
+          <h3 class="font-bold text-lg text-gray-900 mb-2">"첫 런칭이 두렵다"</h3>
+          <p class="text-gray-500 leading-relaxed">준비는 해야 하는데, 실패하면 어쩌지 하는 걱정에 자꾸 미루게 된다.</p>
+        </div>
+      </div>
+
+      <div class="fade-up text-center mt-12">
+        <p class="text-xl text-brand-800 font-bold">
+          당신만 그런 게 아닙니다.<br>
+          <span class="text-brand-500 font-normal text-lg">대부분의 사람들이 '시작'에서 멈춥니다.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Origin Story Section -->
+  <section class="py-20 md:py-28 bg-brand-50">
+    <div class="max-w-4xl mx-auto px-6">
+      <div class="fade-up">
+        <span class="inline-block bg-brand-100 text-brand-700 text-sm font-semibold px-4 py-1.5 rounded-full mb-8">스토리</span>
+
+        <div class="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-brand-100">
+          <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-8 tracking-tight">
+            저도 처음엔 <span class="text-brand-600">똑같았습니다</span>
+          </h2>
+
+          <div class="space-y-6 text-gray-600 leading-relaxed text-lg">
+            <div class="flex gap-4">
+              <div class="flex-shrink-0 w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center text-xl">😥</div>
+              <div>
+                <p class="font-semibold text-gray-800 mb-1">Before</p>
+                <p>1년 동안 콘텐츠를 만들었지만, 매번 방향 없이 올리다 보니 아무 성과도 없었습니다. 시간만 쓰고 결과는 0. "나는 안 되나 보다" 생각이 들었죠.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-4">
+              <div class="flex-shrink-0 w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-xl">💡</div>
+              <div>
+                <p class="font-semibold text-gray-800 mb-1">전환점</p>
+                <p>그러다 깨달았습니다. 문제는 '노력 부족'이 아니라 <strong class="text-brand-700">'구조의 부재'</strong>였다는 것을. 콘텐츠에도 설계도가 필요했습니다.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-4">
+              <div class="flex-shrink-0 w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center text-xl">🚀</div>
+              <div>
+                <p class="font-semibold text-gray-800 mb-1">After</p>
+                <p>콘텐츠 구조를 먼저 잡고 30일간 체계적으로 실행했더니, <strong class="text-brand-700">첫 런칭에서 바로 결과</strong>가 나왔습니다. 그 방법을 이 챌린지에 모두 담았습니다.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Solution Section -->
+  <section class="py-20 md:py-28 bg-white">
+    <div class="max-w-5xl mx-auto px-6 text-center">
+      <div class="fade-up mb-16">
+        <span class="inline-block bg-brand-100 text-brand-700 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">해결책</span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
+          30일이면 <span class="text-brand-600">충분합니다</span>
+        </h2>
+        <p class="text-lg text-gray-500 max-w-2xl mx-auto">
+          매일 하나의 미션을 따라하면, 콘텐츠 구조부터 첫 런칭까지 자연스럽게 완성됩니다
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 fade-up">
+        <div class="text-center">
+          <div class="w-16 h-16 bg-brand-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <svg class="w-8 h-8 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          </div>
+          <h3 class="font-bold text-xl text-gray-900 mb-2">Week 1-2: 구조 설계</h3>
+          <p class="text-gray-500">나만의 콘텐츠 구조를 잡고,<br>타겟과 핵심 메시지를 정의합니다</p>
+        </div>
+        <div class="text-center">
+          <div class="w-16 h-16 bg-brand-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <svg class="w-8 h-8 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </div>
+          <h3 class="font-bold text-xl text-gray-900 mb-2">Week 2-3: 콘텐츠 제작</h3>
+          <p class="text-gray-500">구조에 맞춰 콘텐츠를 만들고<br>채널에 맞게 최적화합니다</p>
+        </div>
+        <div class="text-center">
+          <div class="w-16 h-16 bg-brand-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <svg class="w-8 h-8 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          </div>
+          <h3 class="font-bold text-xl text-gray-900 mb-2">Week 4: 런칭 실행</h3>
+          <p class="text-gray-500">런칭 시퀀스를 실행하고<br>첫 매출을 만들어냅니다</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits Section -->
+  <section id="benefits" class="py-20 md:py-28 bg-brand-50">
+    <div class="max-w-5xl mx-auto px-6">
+      <div class="fade-up text-center mb-16">
+        <span class="inline-block bg-brand-100 text-brand-700 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">이런 걸 얻게 됩니다</span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+          30일 후, <span class="text-brand-600">당신이 달라지는 것들</span>
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 fade-up">
+        <div class="benefit-card bg-white rounded-2xl p-7 border border-brand-100">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-12 h-12 bg-brand-100 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg text-gray-900 mb-1">명확한 콘텐츠 로드맵</h3>
+              <p class="text-gray-500">"다음에 뭘 올리지?" 고민 없이, 6개월치 콘텐츠 계획이 완성됩니다.</p>
+            </div>
+          </div>
+        </div>
+        <div class="benefit-card bg-white rounded-2xl p-7 border border-brand-100">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-12 h-12 bg-brand-100 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg text-gray-900 mb-1">첫 매출 경험</h3>
+              <p class="text-gray-500">이론이 아닌 실전. 30일 안에 실제 런칭을 경험하고 결과를 만듭니다.</p>
+            </div>
+          </div>
+        </div>
+        <div class="benefit-card bg-white rounded-2xl p-7 border border-brand-100">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-12 h-12 bg-brand-100 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg text-gray-900 mb-1">재사용 가능한 구조</h3>
+              <p class="text-gray-500">한 번 잡은 구조는 다음 제품에도 그대로 적용. 런칭이 점점 쉬워집니다.</p>
+            </div>
+          </div>
+        </div>
+        <div class="benefit-card bg-white rounded-2xl p-7 border border-brand-100">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-12 h-12 bg-brand-100 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg text-gray-900 mb-1">함께하는 동료들</h3>
+              <p class="text-gray-500">혼자가 아닌 동기들과 함께. 서로 피드백하며 끝까지 완주합니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Curriculum Section -->
+  <section id="curriculum" class="py-20 md:py-28 bg-white">
+    <div class="max-w-4xl mx-auto px-6">
+      <div class="fade-up text-center mb-16">
+        <span class="inline-block bg-brand-100 text-brand-700 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">커리큘럼</span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+          30일간 <span class="text-brand-600">이렇게 진행됩니다</span>
+        </h2>
+      </div>
+
+      <div class="space-y-6 fade-up">
+        <!-- Week 1 -->
+        <div class="bg-brand-50 rounded-2xl p-7 border border-brand-100">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="bg-brand-700 text-white text-sm font-bold px-3 py-1 rounded-lg">WEEK 1</span>
+            <h3 class="font-bold text-xl text-gray-900">기초 다지기</h3>
+          </div>
+          <ul class="space-y-2 text-gray-600">
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 나의 강점과 타겟 정의하기</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 콘텐츠 포지셔닝 잡기</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 핵심 메시지 & 키워드 설정</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 채널 전략 수립</li>
+          </ul>
+        </div>
+
+        <!-- Week 2 -->
+        <div class="bg-brand-50 rounded-2xl p-7 border border-brand-100">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="bg-brand-600 text-white text-sm font-bold px-3 py-1 rounded-lg">WEEK 2</span>
+            <h3 class="font-bold text-xl text-gray-900">구조 설계</h3>
+          </div>
+          <ul class="space-y-2 text-gray-600">
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 콘텐츠 퍼널 구조 만들기</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 리드 마그넷 기획 & 제작</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 판매 시퀀스 설계</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 콘텐츠 캘린더 완성</li>
+          </ul>
+        </div>
+
+        <!-- Week 3 -->
+        <div class="bg-brand-50 rounded-2xl p-7 border border-brand-100">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="bg-brand-500 text-white text-sm font-bold px-3 py-1 rounded-lg">WEEK 3</span>
+            <h3 class="font-bold text-xl text-gray-900">콘텐츠 제작</h3>
+          </div>
+          <ul class="space-y-2 text-gray-600">
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 메인 콘텐츠 5개 제작</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 판매 페이지 카피라이팅</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 소셜 프루프 준비</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 사전 홍보 시작</li>
+          </ul>
+        </div>
+
+        <!-- Week 4 -->
+        <div class="bg-brand-50 rounded-2xl p-7 border border-brand-100">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="bg-accent-500 text-white text-sm font-bold px-3 py-1 rounded-lg">WEEK 4</span>
+            <h3 class="font-bold text-xl text-gray-900">런칭 실행</h3>
+          </div>
+          <ul class="space-y-2 text-gray-600">
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 런칭 시퀀스 실행</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 오픈 & 세일즈</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 피드백 수집 & 개선</li>
+            <li class="flex items-start gap-2"><span class="text-brand-500 mt-1">&#10003;</span> 런칭 복기 & 다음 계획 수립</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Offer Section -->
+  <section class="py-20 md:py-28 hero-gradient relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-96 h-96 bg-brand-400/10 rounded-full blur-3xl"></div>
+
+    <div class="max-w-4xl mx-auto px-6 relative z-10">
+      <div class="fade-up text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight mb-4">
+          이 모든 것을 <span class="text-accent-400">20만원</span>에
+        </h2>
+        <p class="text-brand-200 text-lg">4월부터 30만원으로 인상됩니다</p>
+      </div>
+
+      <div class="fade-up bg-white/10 backdrop-blur-sm rounded-3xl p-8 md:p-10 border border-white/20">
+        <div class="space-y-5">
+          <div class="flex items-center gap-4">
+            <div class="flex-shrink-0 w-10 h-10 bg-accent-400/20 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-accent-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            </div>
+            <div>
+              <p class="text-white font-bold text-lg">30일 체계적 챌린지 커리큘럼</p>
+              <p class="text-brand-200 text-sm">매일 실행 가능한 미션 제공</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="flex-shrink-0 w-10 h-10 bg-accent-400/20 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-accent-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            </div>
+            <div>
+              <p class="text-white font-bold text-lg">콘텐츠 구조 템플릿 (보너스)</p>
+              <p class="text-brand-200 text-sm">바로 적용 가능한 구조 프레임워크</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="flex-shrink-0 w-10 h-10 bg-accent-400/20 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-accent-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            </div>
+            <div>
+              <p class="text-white font-bold text-lg">런칭 체크리스트 (보너스)</p>
+              <p class="text-brand-200 text-sm">놓치는 것 없이 완벽한 런칭 준비</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="flex-shrink-0 w-10 h-10 bg-accent-400/20 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-accent-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            </div>
+            <div>
+              <p class="text-white font-bold text-lg">전용 커뮤니티 접근권</p>
+              <p class="text-brand-200 text-sm">함께하는 동료들과 피드백 교류</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="flex-shrink-0 w-10 h-10 bg-accent-400/20 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-accent-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            </div>
+            <div>
+              <p class="text-white font-bold text-lg">1:1 피드백 1회 (보너스)</p>
+              <p class="text-brand-200 text-sm">개인 맞춤 콘텐츠 전략 피드백</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-10 pt-8 border-t border-white/20 text-center">
+          <div class="mb-6">
+            <span class="text-brand-300 line-through text-2xl font-medium">300,000원</span>
+            <span class="text-white text-5xl font-extrabold ml-4">200,000<span class="text-2xl">원</span></span>
+          </div>
+          <a href="#" class="btn-primary pulse-glow text-lg px-16 py-5">
+            지금 바로 시작하기
+          </a>
+          <p class="text-brand-300 text-sm mt-4">7일 무조건 환불 보장 | 4월부터 가격 인상</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guarantee Section -->
+  <section class="py-20 md:py-24 bg-white">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="fade-up bg-green-50 rounded-3xl p-8 md:p-12 border border-green-200 text-center">
+        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-4">7일 무조건 환불 보장</h2>
+        <p class="text-gray-600 text-lg leading-relaxed max-w-xl mx-auto">
+          시작해보고 "나랑 안 맞는다" 싶으면, 7일 이내에 이유 불문 100% 환불해드립니다.
+          <br><strong class="text-green-700">리스크는 제가 집니다.</strong> 당신은 도전만 하세요.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="py-20 md:py-28 bg-brand-50">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="fade-up text-center mb-14">
+        <span class="inline-block bg-brand-100 text-brand-700 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">자주 묻는 질문</span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">FAQ</h2>
+      </div>
+
+      <div class="space-y-4 fade-up">
+        <!-- FAQ 1 -->
+        <div class="faq-item bg-white rounded-2xl border border-brand-100 overflow-hidden">
+          <button class="faq-toggle w-full text-left p-6 flex items-center justify-between" aria-expanded="false">
+            <span class="font-bold text-gray-900 pr-4">완전 초보인데 따라갈 수 있나요?</span>
+            <span class="faq-icon flex-shrink-0 w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center text-brand-700 font-bold text-xl">+</span>
+          </button>
+          <div class="faq-answer px-6 pb-6">
+            <p class="text-gray-500 leading-relaxed">네, 이 챌린지는 첫 런칭을 준비하는 분들을 위해 설계되었습니다. 매일 하나의 미션만 따라하면 되기 때문에, 경험이 전혀 없어도 30일 후에는 런칭을 완료할 수 있습니다.</p>
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="faq-item bg-white rounded-2xl border border-brand-100 overflow-hidden">
+          <button class="faq-toggle w-full text-left p-6 flex items-center justify-between" aria-expanded="false">
+            <span class="font-bold text-gray-900 pr-4">하루에 시간이 얼마나 필요한가요?</span>
+            <span class="faq-icon flex-shrink-0 w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center text-brand-700 font-bold text-xl">+</span>
+          </button>
+          <div class="faq-answer px-6 pb-6">
+            <p class="text-gray-500 leading-relaxed">평균 30분~1시간이면 충분합니다. 미션은 집중해서 실행할 수 있도록 작은 단위로 나눠져 있어서, 바쁜 직장인도 퇴근 후 충분히 진행할 수 있습니다.</p>
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="faq-item bg-white rounded-2xl border border-brand-100 overflow-hidden">
+          <button class="faq-toggle w-full text-left p-6 flex items-center justify-between" aria-expanded="false">
+            <span class="font-bold text-gray-900 pr-4">어떤 분야에 적용할 수 있나요?</span>
+            <span class="faq-icon flex-shrink-0 w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center text-brand-700 font-bold text-xl">+</span>
+          </button>
+          <div class="faq-answer px-6 pb-6">
+            <p class="text-gray-500 leading-relaxed">코칭, 컨설팅, 전자책, 온라인 강의, 템플릿, 커뮤니티 등 디지털 제품이라면 모두 적용 가능합니다. 콘텐츠 구조와 런칭 프로세스는 분야에 관계없이 동일하게 작동합니다.</p>
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="faq-item bg-white rounded-2xl border border-brand-100 overflow-hidden">
+          <button class="faq-toggle w-full text-left p-6 flex items-center justify-between" aria-expanded="false">
+            <span class="font-bold text-gray-900 pr-4">30일 안에 정말 런칭할 수 있나요?</span>
+            <span class="faq-icon flex-shrink-0 w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center text-brand-700 font-bold text-xl">+</span>
+          </button>
+          <div class="faq-answer px-6 pb-6">
+            <p class="text-gray-500 leading-relaxed">네. 이 챌린지는 '완벽한 런칭'이 아닌 '첫 런칭'에 초점을 맞추고 있습니다. 완벽을 기다리면 영원히 시작하지 못합니다. 30일 동안 실행력을 기르고, 실제로 세상에 내놓는 경험을 하게 됩니다.</p>
+          </div>
+        </div>
+
+        <!-- FAQ 5 -->
+        <div class="faq-item bg-white rounded-2xl border border-brand-100 overflow-hidden">
+          <button class="faq-toggle w-full text-left p-6 flex items-center justify-between" aria-expanded="false">
+            <span class="font-bold text-gray-900 pr-4">환불은 어떻게 하나요?</span>
+            <span class="faq-icon flex-shrink-0 w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center text-brand-700 font-bold text-xl">+</span>
+          </button>
+          <div class="faq-answer px-6 pb-6">
+            <p class="text-gray-500 leading-relaxed">결제 후 7일 이내에 요청하시면 이유 불문 100% 환불해드립니다. 별도의 서류나 절차 없이, 간단한 메시지 하나로 처리됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA Section -->
+  <section class="py-20 md:py-28 bg-white">
+    <div class="max-w-3xl mx-auto px-6 text-center">
+      <div class="fade-up">
+        <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-6">
+          더 이상 준비만 하지 마세요.<br>
+          <span class="text-brand-600">30일 후, 런칭한 나</span>를 만나보세요.
+        </h2>
+        <p class="text-lg text-gray-500 mb-10 max-w-xl mx-auto">
+          지금 시작하면 한 달 뒤에는 "해냈다"고 말할 수 있습니다.<br>
+          미루면 한 달 뒤에도 여전히 "언젠가"를 말하고 있을 겁니다.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+          <a href="#" class="btn-primary pulse-glow text-lg px-12">
+            지금 바로 시작하기 — 200,000원
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-gray-400">
+          <span class="flex items-center gap-1">
+            <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            7일 무조건 환불
+          </span>
+          <span class="flex items-center gap-1">
+            <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            보너스 3종 포함
+          </span>
+          <span class="flex items-center gap-1">
+            <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            4월 가격 인상 예정
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Consultation Form Section -->
+  <section id="consultation-form" class="py-20 md:py-28 bg-brand-50">
+    <div class="max-w-2xl mx-auto px-6">
+      <div class="fade-up text-center mb-12">
+        <span class="inline-block bg-brand-100 text-brand-700 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">무료 상담</span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-3">
+          궁금한 점이 있으신가요?
+        </h2>
+        <p class="text-gray-500 text-lg">아래 폼을 작성해주시면 빠르게 연락드리겠습니다</p>
+      </div>
+
+      <div class="fade-up bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-brand-100">
+        <form id="consultationForm" class="space-y-6">
+          <div>
+            <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">이름 <span class="text-red-400">*</span></label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              required
+              placeholder="홍길동"
+              class="w-full px-5 py-3.5 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition-all text-gray-800 placeholder-gray-300"
+            >
+          </div>
+
+          <div>
+            <label for="phone" class="block text-sm font-semibold text-gray-700 mb-2">연락처 <span class="text-red-400">*</span></label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              required
+              placeholder="010-0000-0000"
+              class="w-full px-5 py-3.5 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition-all text-gray-800 placeholder-gray-300"
+            >
+          </div>
+
+          <div>
+            <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">이메일 <span class="text-red-400">*</span></label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              placeholder="example@email.com"
+              class="w-full px-5 py-3.5 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition-all text-gray-800 placeholder-gray-300"
+            >
+          </div>
+
+          <button
+            type="submit"
+            class="btn-primary w-full text-center !py-4 !rounded-xl"
+          >
+            무료 상담 신청하기
+          </button>
+
+          <p class="text-center text-xs text-gray-400">
+            입력하신 정보는 상담 목적으로만 사용되며, 제3자에게 제공되지 않습니다.
+          </p>
+        </form>
+
+        <!-- Success message (hidden by default) -->
+        <div id="formSuccess" class="hidden text-center py-8">
+          <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 mb-2">신청이 완료되었습니다!</h3>
+          <p class="text-gray-500">24시간 내에 연락드리겠습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- P.S. Section -->
+  <section class="py-16 bg-white">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="fade-up bg-amber-50 rounded-2xl p-8 border border-amber-200">
+        <p class="text-lg text-gray-700 leading-relaxed">
+          <strong class="text-amber-700">P.S.</strong> 이 페이지를 읽고 있다는 건, 이미 변화를 원하고 있다는 뜻입니다.
+          "나중에 해야지"라고 생각하는 순간, 그 '나중'은 영원히 오지 않습니다.
+          <strong class="text-brand-800">지금이 가장 빠른 시작점입니다.</strong>
+          4월부터 30만원으로 인상되니, 오늘 결정하세요.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-brand-900 text-brand-300 py-12">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <img src="./brand_logo.svg" alt="라이프통신 로고" class="h-8 brightness-200">
+          <span class="text-brand-200 font-semibold">라이프통신</span>
+        </div>
+        <div class="text-sm text-center md:text-right space-y-1">
+          <p>&copy; 2026 LIFE-TELECOM. All rights reserved.</p>
+          <p>문의: <a href="#consultation-form" class="text-brand-400 hover:text-white transition-colors">상담 신청</a></p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const isOpen = item.classList.contains('open');
+
+        // Close all
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        document.querySelectorAll('.faq-toggle').forEach(b => b.setAttribute('aria-expanded', 'false'));
+
+        // Open clicked (if was closed)
+        if (!isOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    // Fade-up on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Supabase 연동
+    const supabase = window.supabase.createClient(
+      'https://opjagfshaiqxkqfaxddr.supabase.co',
+      'sb_publishable_klLrkWoJyuPcVYJ9BNayyw_6H1_Yb99'
+    );
+
+    document.getElementById('consultationForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const form = e.target;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
+
+      // 버튼 비활성화
+      submitBtn.disabled = true;
+      submitBtn.textContent = '전송 중...';
+
+      const { error } = await supabase
+        .from('consultations')
+        .insert([{
+          name: data.name,
+          phone: data.phone,
+          email: data.email || null
+        }]);
+
+      if (error) {
+        alert('전송에 실패했습니다. 다시 시도해주세요.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = '무료 상담 신청하기';
+        return;
+      }
+
+      form.classList.add('hidden');
+      document.getElementById('formSuccess').classList.remove('hidden');
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href === '#') return;
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) {
+          const offset = 100; // Account for fixed header
+          const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
